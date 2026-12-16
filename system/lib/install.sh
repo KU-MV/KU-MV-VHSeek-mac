@@ -1,0 +1,126 @@
+#!/bin/bash
+# VHSeek for Mac: install the packages inference needs, into the active
+# conda environment.
+#
+#   conda create -y -n vhseek python=3.12
+#   conda activate vhseek
+#   bash system/lib/install.sh
+#
+# The authors' own requirements.sh is kept unchanged at system/requirements.sh
+# for reference. It installs 23 packages, including two built from git sources
+# that assume an NVIDIA GPU and are never imported on the inference path.
+#
+# What is installed here: the import closure of the inference modules, plus the
+# two version pins those modules need transitively. Both pins were found by
+# installing into an empty environment and watching what broke, not by reading
+# the dependency metadata, which does not declare either. See docs/MACOS_PORT.md.
+
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ok=0; fail=0
+say () { printf '%s\n' "$*"; }
+step () { printf '\n[%s] %s\n' "$1" "$2"; }
+
+if ! python -c "import sys; sys.exit(0)" 2>/dev/null; then
+  say "ERROR: no python on PATH. Activate the environment first:" >&2
+  say "    conda activate vhseek" >&2
+  exit 1
+fi
+
+PYV="$(python -c 'import sys;print("%d.%d"%sys.version_info[:2])')"
+ENVNAME="${CONDA_DEFAULT_ENV:-(none)}"
+say "environment : $ENVNAME"
+say "python      : $PYV"
+if [ "$ENVNAME" = "base" ] || [ "$ENVNAME" = "(none)" ]; then
+  say ""
+  say "ERROR: refusing to install into '$ENVNAME'." >&2
+  say "Create and activate a dedicated environment first:" >&2
+  say "    conda create -y -n vhseek python=3.12" >&2
+  say "    conda activate vhseek" >&2
+  exit 1
+fi
+if [ "$PYV" != "3.12" ]; then
+  say "WARNING: the authors document Python 3.12.5. This is $PYV."
+fi
+
+step 1 "PyTorch"
+pip install -q torch || fail=$((fail+1))
+
+step 2 "Sequence models and support libraries"
+# fair-esm: ESM2 protein embeddings. logzero: the loggers the authors' modules use.
+pip install -q fair-esm logzero "numpy<2" scipy scikit-learn || fail=$((fail+1))
+
+step 3 "modelgenerator (AIDO.DNA)"
+say "  this is the long one, several minutes"
+pip install -q modelgenerator || fail=$((fail+1))
+
+step 4 "Pin docstring-inheritance"
+# modelgenerator/utils/kwargs_doc.py imports
+# docstring_inheritance.docstring_inheritors, a submodule that later releases
+# moved. pip resolves a newer version, so the pin has to be forced after
+# modelgenerator is in place. Same pin as the authors' requirements.sh.
+pip install -q --force-reinstall "docstring-inheritance==2.2.2" || fail=$((fail+1))
+
+step 5 "Pin datasets and pyarrow"
+# pyarrow 26 is built against the numpy 2 ABI but does not declare it, while
+# modelgenerator requires numpy<2. pip cannot see the conflict.
+bash "$ROOT/system/lib/fix_env.sh" >/dev/null 2>&1 || fail=$((fail+1))
+
+step 6 "Verify the imports inference actually makes"
+for mod in torch esm logzero numpy scipy sklearn; do
+  if python -c "import $mod" 2>/dev/null; then
+    say "  [ok]   $mod"; ok=$((ok+1))
+  else
+    say "  [FAIL] $mod"; fail=$((fail+1))
+  fi
+done
+
+# The one import that pulls in modelgenerator's heavy tree. If this is the only
+# failure, the message below names the usual cause.
+if python -c "from modelgenerator.tasks import Embed" 2>/tmp/vhseek_mg.log; then
+  say "  [ok]   modelgenerator.tasks.Embed"; ok=$((ok+1))
+else
+  say "  [FAIL] modelgenerator.tasks.Embed"
+  fail=$((fail+1))
+  say ""
+  say "  The error was:"
+  sed 's/^/    /' /tmp/vhseek_mg.log | tail -5
+  say ""
+  say "  If it names docstring_inheritance, step 4 did not take. Retry it:"
+  say "    pip install --force-reinstall \"docstring-inheritance==2.2.2\""
+  say ""
+  say "  If it names openfold or dllogger, those come from the authors'"
+  say "  requirements.sh, are not declared as dependencies, and are not used on"
+  say "  the inference path. Report the message rather than installing them."
+fi
+rm -f /tmp/vhseek_mg.log
+
+say ""
+say "pinned versions:"
+python - <<'PYV' 2>/dev/null || true
+from importlib.metadata import version, PackageNotFoundError
+# dist name on the left, import name on the right where they differ
+for dist, mod in (("numpy", "numpy"), ("pyarrow", "pyarrow"),
+                  ("datasets", "datasets"),
+                  ("docstring-inheritance", "docstring_inheritance"),
+                  ("torch", "torch")):
+    try:
+        v = version(dist)          # works without a __version__ attribute
+    except PackageNotFoundError:
+        v = "not installed"
+    try:
+        __import__(mod)
+    except Exception as e:
+        v += "  (import fails: %s)" % type(e).__name__
+    print("  %-22s %s" % (dist, v))
+PYV
+
+say ""
+if [ "$fail" -eq 0 ]; then
+  say "Install complete: $ok of $ok imports available."
+  say "Next: bash setup.sh"
+else
+  say "$fail step(s) failed. Nothing above this line was skipped silently."
+fi
+exit "$fail"

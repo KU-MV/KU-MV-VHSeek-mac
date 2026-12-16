@@ -1,0 +1,17 @@
+# User sequences: never published from this repository
+input/*.fasta
+
+# Local test data, not part of the distribution
+validation/
+
+# Run outputs
+output/*
+!output/.gitkeep
+
+# Local environment snapshot written by setup.sh
+.setup/
+
+# macOS and Python artifacts
+.DS_Store
+__pycache__/
+*.pyc

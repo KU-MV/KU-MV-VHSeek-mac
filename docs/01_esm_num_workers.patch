@@ -1,0 +1,13 @@
+diff --git a/vhseek/esm_embedding_generate.py b/vhseek/esm_embedding_generate.py
+index 5db403a..f91eca9 100644
+--- a/vhseek/esm_embedding_generate.py
++++ b/vhseek/esm_embedding_generate.py
+@@ -53,7 +53,7 @@ def esm_embedding_generate(esm_model_path, fasta, embedding, nogpu, onehot, devi
+         return base_converter(cleaned)
+ 
+     data_loader = torch.utils.data.DataLoader(
+-        dataset, collate_fn=collate, batch_sampler=batches, num_workers=4, pin_memory=use_cuda
++        dataset, collate_fn=collate, batch_sampler=batches, num_workers=0, pin_memory=use_cuda
+     )
+     print(f"Read {fasta} with {len(dataset)} sequences", flush=True)
+     embedding_dic = {}
