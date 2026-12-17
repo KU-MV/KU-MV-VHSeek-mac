@@ -191,7 +191,7 @@ one. `output/latest` points at the most recent.
 ## Layout
 
 ```
-VHSeek_for_Mac/
+KU-MV-VHSeek-mac/
 ├── setup.sh        install check, once
 ├── validate.sh     reproducibility check, once
 ├── run.sh          per analysis

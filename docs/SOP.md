@@ -297,8 +297,9 @@ predicted labels with their own ranks.
 
 ### 6.3 Practical guidance
 
-1. **Do not read the top species alone.** Check whether species, genus and
-   family agree.
+1. **Do not read the top species alone.** Where an upper rank was filled by
+   propagation it repeats the species and adds nothing; where it was scored
+   directly it is separate evidence. `vhseek_probability` tells the two apart.
 2. **Remember what the label space is.** The 7,463 host taxa come from VHDB.
    The authors note in the paper that the method inherits that database's
    biases and performs best on densely labelled hosts. VHDB is public at

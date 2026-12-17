@@ -116,7 +116,7 @@ created and the documented install path was followed end to end.
 |---|---|
 | `conda create -n vhseek_clean python=3.12` | python 3.12.16, osx-arm64 |
 | `bash system/lib/install.sh` | 7 of 7 imports available |
-| `bash setup.sh` | 16 of 16 checks pass |
+| `bash setup.sh` | every check passed (the list has since grown; `setup.sh` checks 19 package files today) |
 | `bash validate.sh` | 6 of 6 files PASS, largest score shift 0.0000 |
 
 Wall clock for the run: 12 min 34 s, with nucleotide embedding 544.4 s and

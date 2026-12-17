@@ -235,7 +235,7 @@ below come from the run that followed it.
 | Step | Result |
 |---|---|
 | environment | torch, modelgenerator, esm, numpy/pyarrow all pass |
-| files | 17 of 17 present, macOS patch confirmed applied (the check list has since grown to 20 items) |
+| files | every package file then checked was present, macOS patch confirmed applied (the list has since grown to the 19 files `setup.sh` checks today) |
 | DNA embedding | 42 chunks, 3 viruses aggregated, 535.8 s |
 | protein embedding | 235 in / 235 collected, 3 viruses aggregated, 199.9 s |
 | merge | 3 viruses, 2,304 dimensions |

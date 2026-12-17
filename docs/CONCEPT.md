@@ -123,10 +123,14 @@ exactly 1. The authors used 0.835 as a threshold in the paper.
 
 ## 8. How the higher ranks are produced
 
-The label space spans every rank. Of the 7,463 host labels some are species and
-others are genera, families, orders, classes or phyla, because VHDB records many
-virus host associations only to a higher taxon. The model scores every label
-independently, whatever its rank.
+There are seven ranks: infraspecies, species, genus, family, order, class and
+phylum. Infraspecies is the one people forget; it is the rank that produces a
+line such as *Escherichia coli* K-12.
+
+The label space spans all of them. Of the 7,463 host labels some are species and
+others are strains, genera, families, orders, classes or phyla, because VHDB
+records many virus host associations only to a higher taxon. The model scores
+every label independently, whatever its rank.
 
 The per-rank table is assembled from the top-scoring labels of a run. Each label
 is placed in the rank its taxonomy path gives it, and each rank keeps the highest
