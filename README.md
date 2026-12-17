@@ -90,7 +90,7 @@ bash run.sh
 open output/latest/REPORT.md
 ```
 
-About 30 min for 20 viruses. The models are already downloaded by then.
+About 27 min for 21 viruses. The models are already downloaded by then.
 
 Everything below explains those commands.
 
@@ -103,7 +103,7 @@ Everything below explains those commands.
 | GPU | not required. Prediction runs on CPU, and the macOS GPU (MPS) is not used. |
 | Disk | about 7.3 GB: 46 MB package, 2.3 GB conda environment, 4.9 GB model cache in `~/.cache` (2.5 GB AIDO.DNA, 2.4 GB ESM2) |
 | Network | needed for the install and for the first run, which downloads the two foundation models. Later runs work offline. |
-| Time | install about 10 min, validation about 15 min, then roughly 30 min per 20 viruses |
+| Time | install about 10 min, validation about 15 min, then about 27 min for 21 viruses |
 
 The package itself holds everything needed for prediction: the authors' model
 weights, the host label index and the taxonomy. The 7.4 GB Zenodo data release
@@ -172,8 +172,10 @@ worth following up. See `docs/SOP.md` section 6.0.
 ## Caution
 
 Scores are **not calibrated probabilities**. 1.000 means >= 0.9995, and scores do
-not sum to 1. Upper-rank scores are the maximum propagated up from species, so
-they carry no independent evidence. Read species and genus together, and treat
+not sum to 1. Upper-rank scores are the maximum over the predicted host labels
+that map to that rank, and the label space spans every rank, so an upper rank
+can carry evidence of its own and can exceed every species listed. Read every
+rank, check `vhseek_probability` when an upper rank leads, and treat
 the result as a first hypothesis to confirm by trapping, serology or receptor
 work. Interpretation guidance in `docs/SOP.md` section 6.
 

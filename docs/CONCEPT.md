@@ -123,18 +123,33 @@ exactly 1. The authors used 0.835 as a threshold in the paper.
 
 ## 8. How the higher ranks are produced
 
-The model scores species. Genus, family, order, class and phylum are not
-predicted separately. Each is filled in by taking the **highest** score among
-species that belong to it.
+The label space spans every rank. Of the 7,463 host labels some are species and
+others are genera, families, orders, classes or phyla, because VHDB records many
+virus host associations only to a higher taxon. The model scores every label
+independently, whatever its rank.
 
-So if one bat species scores 0.971, then genus *Pteropus*, family Pteropodidae
-and order Chiroptera all read 0.971 as well. The upper ranks carry no evidence
-of their own. They are a convenience for reading, not four extra confirmations.
+The per-rank table is assembled from the top-scoring labels of a run. Each label
+is placed in the rank its taxonomy path gives it, and each rank keeps the highest
+score among the labels that reach it. Two things can therefore produce an
+upper-rank score, and either may win:
 
-The one case where they add something: when no species clears the threshold but
-a family does, several weak species in that family have added up to a family
-level signal. That is worth noting, and it is why an empty species line does not
-mean an empty result.
+- propagation, when a species label is the highest thing below that rank;
+- the rank's own label, when the model scored that taxon directly.
+
+Real output for Hantaan virus 76-118 shows both. Family Muridae reads 0.969,
+carried up from *Apodemus agrarius* at 0.969. Genus *Homo* reads 0.824 while
+*Homo sapiens* reads 0.823, because the label *Homo* was itself scored 0.824;
+propagation alone can never raise a parent above its highest child.
+
+An upper rank is therefore not bookkeeping. It can exceed every species in the
+table, and where it does the evidence sits at that rank rather than below it. A
+class or phylum line of 1.000 is the model's own score for that label, usually
+saturated and rarely informative, but it is not an artefact of propagation.
+
+Two patterns are worth acting on: an upper rank that leads with no species near
+it, and an empty species line under a family that clears the threshold. In both
+the answer lives above species. `vhseek_probability` lists the predicted labels
+with their own ranks and is the file to read when either appears.
 
 ## 9. Why three models are reported
 

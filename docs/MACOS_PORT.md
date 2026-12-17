@@ -49,7 +49,7 @@ Revert with `git apply -R docs/01_esm_num_workers.patch`.
 
 ## 2. What was kept, and what was dropped
 
-47 MB taken from a 14 GB repository: the minimum needed to run host prediction.
+46 MB taken from a 14 GB repository: the minimum needed to run host prediction.
 
 ### Kept
 
@@ -148,7 +148,7 @@ zsh: killed     python vhseek/aido_embedding_generate.py ...
 ```
 
 The model downloads, then the OS kills the process (OOM). `-bs` defaults to 128;
-eleven genomes chunked at 4,000 bp gave 73 chunks, and 73 < 128, so the code
+a batch of genomes chunked at 4,000 bp gave 73 chunks, and 73 < 128, so the code
 tries one batch. Feeding 73 sequences of 4,000 tokens to AIDO.DNA 300M needs tens
 of GB for attention activations alone. Reasonable on 8x H100, impossible on a
 single CPU machine.
@@ -228,12 +228,14 @@ step 1; fix IDs with `python system/lib/fix_protein_ids.py`.
 
 ### 5.1 Authors' example, reproduced
 
-Output of `bash setup.sh` on the user's terminal, 2026-12-09.
+Output of the install check followed by a run on the authors' example data,
+2026-12-09. `setup.sh` alone runs no analysis; the embedding and prediction rows
+below come from the run that followed it.
 
 | Step | Result |
 |---|---|
 | environment | torch, modelgenerator, esm, numpy/pyarrow all pass |
-| files | 17 of 17 present, macOS patch confirmed applied |
+| files | 17 of 17 present, macOS patch confirmed applied (the check list has since grown to 20 items) |
 | DNA embedding | 42 chunks, 3 viruses aggregated, 535.8 s |
 | protein embedding | 235 in / 235 collected, 3 viruses aggregated, 199.9 s |
 | merge | 3 viruses, 2,304 dimensions |

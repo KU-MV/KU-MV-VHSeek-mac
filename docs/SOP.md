@@ -197,12 +197,12 @@ Raise `-b` only if you have memory to spare. On Apple Silicon unified memory,
 
 ### 5.3 Timing
 
-Apple Silicon, CPU, 20 viruses.
+Apple Silicon, CPU, 21 viruses, 115 chunks.
 
 | Step | Time |
 |---|---|
-| DNA embedding | 20-30 min, proportional to total genome length |
-| protein embedding | 2-4 min |
+| DNA embedding | 24 min, proportional to total genome length |
+| protein embedding | 2.5 min |
 | merge + predict | under 1 min |
 
 Every run embeds the whole of `input/` as it stands, so replacing or editing the
@@ -274,8 +274,10 @@ each input.
 
 ### 6.2 How upper ranks are produced
 
-Upper-rank scores are **not** computed independently. Each is the maximum score
-among the species belonging to that taxon, propagated upward.
+Upper-rank scores are the maximum over the predicted host labels that map to
+that rank. The 7,463-label space spans every rank, because VHDB records many
+associations only to a higher taxon, so a rank can be filled either by
+propagation from a species label or by its own label scored directly.
 
 Real output for Hantaan virus 76-118:
 
@@ -285,10 +287,13 @@ Apodemus agrarius 0.969 -> Apodemus 0.969 -> Muridae 0.969
 Homo sapiens      0.823 -> Homo 0.824     -> Hominidae 0.824
 ```
 
-The family score is the species score, carried up unchanged.
+Muridae 0.969 is *Apodemus agrarius* carried up. *Homo* 0.824 above
+*Homo sapiens* 0.823 is not: the label *Homo* was scored 0.824 in its own right,
+and propagation can never raise a parent above its highest child.
 
-So "correct at genus level" means the top species score fell inside that genus.
-Do not count a high upper-rank score as separate supporting evidence.
+So an upper rank may hold evidence the ranks below it do not. Where an upper
+rank leads with no species near it, read `vhseek_probability`, which lists the
+predicted labels with their own ranks.
 
 ### 6.3 Practical guidance
 
