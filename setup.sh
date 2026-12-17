@@ -51,7 +51,9 @@ for f in \
   system/vhseek/vhseek_util/vhseek_model.py system/vhseek/vhseek_util/evaluation.py \
   system/example/model/vhseek system/example/model/vhseek_aido_300 system/example/model/vhseek_esm2_650 \
   system/example/data/util/index system/example/data/util/taxonomy \
-  system/lib/check_input.py system/lib/summarize.py ; do
+  system/lib/check_input.py system/lib/summarize.py \
+  system/lib/compare_result.py system/lib/install.sh \
+  reference/sequence/virus_genome.fasta reference/expected/vhseek_probability ; do
   if [ -e "$f" ]; then ok "$f"; else ng "missing: $f"; fi
 done
 if grep -q 'num_workers=0' system/vhseek/esm_embedding_generate.py 2>/dev/null; then

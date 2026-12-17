@@ -91,7 +91,7 @@ dataset; model weights, host index and taxonomy are included. Layout is in
 ```bash
 conda create -y -n vhseek python=3.12
 conda activate vhseek
-bash system/requirements.sh
+bash system/lib/install.sh
 ```
 
 Python 3.12, matching the authors' README.
@@ -314,6 +314,8 @@ python system/lib/summarize.py output/latest/result/vhseek_label_transfer
 | Symptom | Cause | Fix |
 |---|---|---|
 | `torch not found` | environment not active | `conda activate vhseek` |
+| `No module named 'docstring_inheritance.docstring_inheritors'` | undeclared version constraint | `bash system/lib/install.sh` |
+| `refusing to install into 'base'` | no dedicated environment | `conda create -y -n vhseek python=3.12`, then activate it |
 | `pyarrow requires NumPy 2.0 or newer` | package version conflict | `bash setup.sh` |
 | `Can't get local object ... collate` | macOS multiprocessing | apply `docs/01_esm_num_workers.patch` |
 | `zsh: killed` | out of memory | `bash run.sh -b 1` |
