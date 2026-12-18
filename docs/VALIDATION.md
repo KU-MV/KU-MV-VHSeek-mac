@@ -178,8 +178,10 @@ later may not get the same set. These are the versions the runs above used, as
 torch is pinned so that an install done months from now reproduces the numbers
 above rather than whatever pip resolves that day. The pin is not a hard
 requirement: nothing is known to break on a newer torch, and if `torch==2.15.0`
-is unavailable for a machine (an Intel Mac, a future Python) `install.sh` says
-so and installs the current release instead.
+is unavailable for a machine (a future Python, say) `install.sh` says so and
+installs the current release instead. An Intel Mac is a different case: no
+recent torch is published for it at all, so `install.sh` stops with that
+message rather than appearing to work.
 
 Either way the check that decides is empirical. `validate.sh` compares a fresh
 run against the authors' published numbers, so run it after any install and

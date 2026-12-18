@@ -30,9 +30,13 @@ Upstream: https://github.com/maovshao/VHSeek
 
 ### First time on this Mac
 
-**1. Install conda**, if `conda --version` prints nothing. Pick the file that
-matches the chip: Apple Silicon (M1 and later) uses `arm64`, older Intel Macs
-use `x86_64`. `uname -m` prints `arm64` or `x86_64`.
+**0. Check the chip.** `uname -m` must print `arm64`. This package needs an
+Apple Silicon Mac (M1 or later). It cannot run on an Intel Mac, because PyTorch
+stopped publishing macOS Intel builds after version 2.2.2, so the install in
+step 3 has nothing to fetch. On an Intel Mac, run the upstream tool on a Linux
+machine instead.
+
+**1. Install conda**, if `conda --version` prints nothing.
 
 ```bash
 curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh
@@ -104,7 +108,7 @@ Everything below explains those commands.
 
 | | |
 |---|---|
-| OS | macOS. Verified on Apple Silicon (M3 Pro, 36 GB). Intel Macs use the `x86_64` installer in step 1 and are untested. |
+| OS | macOS on Apple Silicon (M1 or later). Verified on an M3 Pro, 36 GB. Intel Macs are **not supported**: PyTorch publishes no macOS Intel build after 2.2.2. |
 | Python | 3.12, installed by conda in step 3 |
 | GPU | not required. Prediction runs on CPU, and the macOS GPU (MPS) is not used. |
 | Disk | about 7.3 GB: 46 MB package, 2.3 GB conda environment, 4.9 GB model cache in `~/.cache` (2.5 GB AIDO.DNA, 2.4 GB ESM2) |

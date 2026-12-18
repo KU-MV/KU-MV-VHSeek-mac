@@ -48,12 +48,38 @@ if [ "$PYV" != "3.12" ]; then
   say "WARNING: the authors document Python 3.12.5. This is $PYV."
 fi
 
+# PyTorch publishes no macOS build for Intel after 2.2.2, so an Intel Mac cannot
+# run this. A shell opened under Rosetta on an Apple Silicon Mac also reports
+# x86_64, which is a fixable situation rather than an unsupported machine, so the
+# two are told apart by the CPU name before anything is refused.
+ARCH="$(uname -m)"
+if [ "$ARCH" != "arm64" ]; then
+  CPU="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo unknown)"
+  say ""
+  case "$CPU" in
+    Apple*)
+      say "ERROR: this shell reports '$ARCH' on $CPU." >&2
+      say "That is a Rosetta (Intel) shell on an Apple Silicon Mac. The conda" >&2
+      say "environment is the usual cause: it was created from an Intel conda." >&2
+      say "Open a normal Terminal window, check that 'uname -m' prints arm64," >&2
+      say "then create the environment again from an arm64 conda." >&2
+      ;;
+    *)
+      say "ERROR: this machine reports '$ARCH' ($CPU)." >&2
+      say "An Apple Silicon Mac is required. PyTorch publishes no macOS build" >&2
+      say "for Intel after version 2.2.2, so the install below has nothing to" >&2
+      say "fetch. Run the upstream tool on a Linux machine instead." >&2
+      ;;
+  esac
+  exit 1
+fi
+
 step 1 "PyTorch"
 # Pinned to the version every check in docs/VALIDATION.md was run against, so an
 # install done months from now reproduces those numbers rather than whatever pip
-# resolves that day. If the pin is unavailable for this machine (an Intel Mac, a
-# future Python), the install falls back to the current release and says so;
-# validate.sh is then the check that matters.
+# resolves that day. If the pin is unavailable for this machine (a future Python,
+# say), the install falls back to the current release and says so; validate.sh is
+# then the check that matters.
 TORCH_PIN="2.15.0"
 if pip install -q "torch==$TORCH_PIN" 2>/dev/null; then
   say "  torch $TORCH_PIN (the validated version)"
