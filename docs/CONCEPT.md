@@ -145,6 +145,11 @@ carried up from *Apodemus agrarius* at 0.969. Genus *Homo* reads 0.824 while
 *Homo sapiens* reads 0.823, because the label *Homo* was itself scored 0.824;
 propagation alone can never raise a parent above its highest child.
 
+The example is the prototype strain, whose three segments are public RefSeq
+reference sequences (the L segment is `NC_005222.1`), so anyone can repeat
+this run and get the same numbers. It is not shipped here; only the authors'
+three example viruses are, under `reference/`.
+
 An upper rank is therefore not bookkeeping. It can exceed every species in the
 table, and where it does the evidence sits at that rank rather than below it. A
 class or phylum line of 1.000 is the model's own score for that label, usually

@@ -49,57 +49,61 @@ Revert with `git apply -R docs/01_esm_num_workers.patch`.
 
 ## 2. What was kept, and what was dropped
 
-46 MB taken from a 14 GB repository: the minimum needed to run host prediction.
+The authors' repository is about 57 MB of working tree. This package ships 46 MB
+of it: everything host prediction reads, and nothing else.
 
 ### Kept
 
 | Path | Size | Why |
 |---|---|---|
-| `system/vhseek/vhseek_test.py` | 12K | prediction entry point |
-| `system/vhseek/aido_embedding_generate.py` | 8K | nucleotide embedding |
-| `system/vhseek/esm_embedding_generate.py` | 8K | protein embedding |
-| `system/vhseek/vhseek_util/util.py` | 12K | FASTA parsing, merge, taxonomy transfer |
-| `system/vhseek/vhseek_util/vhseek_model.py` | 4K | MLP definition |
-| `system/vhseek/vhseek_util/evaluation.py` | 16K | result aggregation |
-| `system/example/model/vhseek` | 18M | full-branch weights |
+| `system/vhseek/` (8 files) | 68K | the import closure of the three entry points |
+| `system/example/model/vhseek` | 18M | combined-branch weights |
 | `system/example/model/vhseek_aido_300` | 13M | DNA-only weights |
 | `system/example/model/vhseek_esm2_650` | 14M | protein-only weights |
-| `system/example/data/util/index` | 168K | host label index, 7,463 hosts |
+| `system/example/data/util/index` | 168K | host label index, 7,463 labels |
 | `system/example/data/util/taxonomy` | 732K | host taxonomy for rank transfer |
-| `system/requirements.sh` | 4K | authors' install script |
-| `system/lib/` | 20K | validation, summary, environment pinning |
-| `run.sh`, `setup.sh` | 24K | pipeline and install check |
-| `docs/` | 32K | documentation and the macOS patch |
+| `reference/sequence/` | 220K | the authors' three example viruses |
+| `reference/expected/` | 24K | the six result files they published for them |
+| `system/requirements.sh` | 4K | the authors' install script, kept unchanged for reference |
+| `system/lib/` | 40K | install, input check, comparison, summary |
+| `run.sh`, `setup.sh`, `validate.sh` | 20K | pipeline, install check, reproducibility check |
+| `LICENSE`, `system/LICENSE` | 8K | the upstream MIT notice, verbatim |
+| `docs/` | 196K | documentation and the macOS patch |
 
-Those six modules are the **import closure** of the three entry points,
-determined by AST traversal. Nothing else reaches the inference path.
+The eight files under `system/vhseek/` are the import closure of the three entry
+points, determined by AST traversal: six modules plus the two `__init__.py`
+files that make them importable. Nothing else reaches the inference path.
 
-### Dropped
+`reference/` is what `validate.sh` runs and compares against, so it ships inside
+the package rather than being fetched.
+
+### Dropped from the upstream repository
 
 | Path | Size | Reason |
 |---|---|---|
-| `vhseek_data/` | 7.4G | paper figures and benchmarks only; never read during inference |
-| `vhseek_data.zip` | 6.3G | archive of the above |
 | `main.ipynb` | 7.8M | paper analysis notebook |
 | `pipeline.ipynb` | 1.6M | example notebook; `run.sh` performs the same steps |
 | `vhseek/vhseek_train.py` | 12K | training only |
-| `vhseek/vhseek_util/statistics_util.py` | 192K | figure generation; references `vhseek_data/` paths |
-| `example/data/embedding/` | 1.4M | authors' example embeddings; not read during prediction |
-| `example/figure/` | 1.2M | paper figures |
-| `example/data/sequence/`, `example/result/` | 228K | authors' example input and published result; needed only to re-run the equivalence check, which section 5 already records |
-| `.git/` | 51M | version history |
+| `vhseek/vhseek_util/statistics_util.py` | 192K | figure generation; reads `vhseek_data/` paths |
+| `example/data/embedding/` | 1.4M | the authors' precomputed example embeddings |
+| `example/figure/VHSeek.png` | 548K | paper figure |
+| upstream `README.md`, `example/README.md`, `.gitignore` | 12K | upstream documentation, replaced by `docs/` here |
 
 `statistics_util.py` and `vhseek_train.py` are imported by no module on the
 inference path, so dropping them cannot affect predictions.
-
-`vhseek_data/` is dropped from the package but may be retained outside it, since
-re-fetching it from Zenodo takes hours. Nothing in the package reads it.
 
 Dropping `example/data/embedding/` deserves a note. VHSeek is a trained
 classifier, not a BLAST-style search against reference sequences. The training
 knowledge lives in the weights under `system/example/model/`; the embeddings the
 authors ship are the inputs to their own example, and prediction never opens
 them.
+
+### Not part of the repository at all
+
+The Zenodo data release (`vhseek_data.zip`, 6.3 GB, 7.4 GB extracted) holds the
+training and benchmark data behind the paper's figures. It is published
+separately from the code, nothing in this package reads it, and it is not needed
+to predict a host.
 
 ---
 
@@ -265,19 +269,25 @@ environment.
 
 ### 5.2 Byte-identity of copied files
 
-md5 comparison of everything taken from upstream.
+Re-checked 2026-12-18 against a fresh `git clone` of
+`https://github.com/maovshao/VHSeek`, file by file with `cmp`.
 
 | Item | Result |
 |---|---|
 | 3 model weight files | identical |
-| `system/example/data/util/` entire tree, recursive | identical |
-| 2 authors' example sequence files | identical |
-| 2 authors' published result files | identical |
+| `system/example/data/util/index`, `taxonomy` | identical |
+| the authors' 2 example sequence files, in `reference/sequence/` | identical |
+| the authors' 6 published result files, in `reference/expected/` | identical |
 | `requirements.sh`, `LICENSE` | identical |
-| 7 inference modules | identical except the one patched line |
+| `system/vhseek/`, 8 files | 7 identical; `esm_embedding_generate.py` differs by one line |
+| that one line | `num_workers=4` to `num_workers=0`, line 56, and nothing else |
 
-Re-verified after relocating the package out of the upstream clone: 10 of 10
-checksums matched.
+The file shipped here is already patched, so nothing has to be applied by hand.
+`docs/01_esm_num_workers.patch` records the change and lets anyone reverse it.
+
+The md5 of the authors' published `vhseek_probability`, quoted in 5.1, was
+confirmed against both the upstream copy and the copy in `reference/expected/`:
+`b5713c148b0e53978817404268685482`.
 
 ### 5.3 Independent checks of the pipeline's internals
 
@@ -285,7 +295,7 @@ Two steps sit between the authors' code and the result, so both were verified
 independently rather than taken on trust. Each check is a property of the code
 and can be repeated on the output of any run, including `validate.sh`.
 
-**Embedding integrity.** Across a 20-virus run, the three embedding files held
+**Embedding integrity.** Across a multi-virus run, the three embedding files held
 the expected dimensions with no NaN or Inf, and their key sets agreed.
 
 | File | Dimensions | NaN/Inf |
@@ -312,15 +322,15 @@ biologically correct is a separate question and is not addressed here.
 ### 5.4 Not covered
 
 - Biological accuracy of the predictions. Depends on VHDB coverage.
-- The single-input models (`vhseek_aido_300`, `vhseek_esm2_650`) on the user's
-  terminal; only the combined model has been run end to end.
+- Input beyond the formats `check_input.py` recognises.
 - GPU environments. Verified on CPU only.
 
 ### 5.5 Re-verifying
 
-The checks in 5.1 to 5.3 were one-off and used the authors' example data, which
-is not shipped. To repeat them, clone upstream and compare against its
-`example/result/`.
+The authors' example data and their published result ship with this package, in
+`reference/`, so the comparison in 5.1 is not one-off: `bash validate.sh` repeats
+it at any time and compares all six output files. The byte-identity table in 5.2
+needs an upstream clone, since that is what it compares against.
 
 What can be checked at any time, on your own data, is run-to-run
 reproducibility:
@@ -328,5 +338,5 @@ reproducibility:
 ```bash
 bash run.sh -o output/run1
 bash run.sh -o output/run2
-md5sum output/run1/result/* output/run2/result/*
+shasum output/run1/result/* output/run2/result/*
 ```

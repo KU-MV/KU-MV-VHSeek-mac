@@ -291,6 +291,11 @@ Muridae 0.969 is *Apodemus agrarius* carried up. *Homo* 0.824 above
 *Homo sapiens* 0.823 is not: the label *Homo* was scored 0.824 in its own right,
 and propagation can never raise a parent above its highest child.
 
+The example is the prototype strain, whose three segments are public RefSeq
+reference sequences (the L segment is `NC_005222.1`), so anyone can repeat
+this run and get the same numbers. It is not shipped here; only the authors'
+three example viruses are, under `reference/`.
+
 So an upper rank may hold evidence the ranks below it do not. Where an upper
 rank leads with no species near it, read `vhseek_probability`, which lists the
 predicted labels with their own ranks.
@@ -341,7 +346,7 @@ To confirm your own run is reproducible, run the same input twice and compare:
 ```bash
 bash run.sh -o output/run1
 bash run.sh -o output/run2
-md5sum output/run1/result/* output/run2/result/*
+shasum output/run1/result/* output/run2/result/*
 ```
 
 Matching hash pairs confirm it.

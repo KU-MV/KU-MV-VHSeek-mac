@@ -260,9 +260,19 @@ public without a licensing question:
 | `run.sh`, `setup.sh`, `validate.sh`, `system/lib/`, `docs/` | written for this port | MIT, as above |
 | `reference/` input and expected output | upstream repository | MIT, as above |
 
-Nothing from the Zenodo data release is redistributed here. The AIDO.DNA and
-ESM2 foundation models are downloaded at run time from their own publishers and
-are not included in this repository.
+Nothing from the Zenodo data release is redistributed here.
+
+The two foundation models are **not** included in this repository. Each is
+downloaded at run time from its own publisher, under its own terms:
+
+| Model | Publisher | Terms |
+|---|---|---|
+| ESM2 650M, `facebook/esm2_t33_650M_UR50D` | Meta | MIT |
+| AIDO.DNA 300M, `genbio-ai/AIDO.DNA-300M` | GenBio AI | GenBio AI Community License |
+
+The AIDO.DNA licence is a community licence rather than a standard open-source
+one, so read it before using this tool outside academic research. Nothing in
+this repository grants rights to either model.
 
 ## Credits
 

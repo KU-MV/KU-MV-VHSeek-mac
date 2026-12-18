@@ -160,7 +160,29 @@ The authors' published files omit entries whose score rounds to `0.000`, for the
 reason given in section 1. The current code produces them. Those extra rows are
 counted and reported, not failed. Any other extra or missing entry fails.
 
-## 3. What validation does not cover
+## 3. The versions this was validated against
+
+`install.sh` pins three packages and leaves the rest to pip, so a machine set up
+later may not get the same set. These are the versions the runs above used, as
+`install.sh` reports them at the end of an install:
+
+| Package | Version | Pinned by `install.sh` |
+|---|---|---|
+| python | 3.12 | by the `conda create` line |
+| torch | 2.15.0 | no |
+| numpy | 1.26.4 | yes, `numpy<2` |
+| pyarrow | 17.0.0 | yes |
+| datasets | 4.0.0 | yes |
+| docstring-inheritance | 2.2.2 | yes |
+
+A newer torch is expected to work and is not pinned, because pinning it would
+tie the package to one PyTorch release for no measured benefit. The check that
+matters is empirical: `validate.sh` compares a fresh run against the authors'
+published numbers, so run it after any install and treat a failure there as the
+signal that something in the environment moved. Record the versions above with
+any result you publish.
+
+## 4. What validation does not cover
 
 Both sections above test that the software computes what it should. Neither
 tests whether a prediction is biologically correct.
