@@ -188,6 +188,22 @@ run against the authors' published numbers, so run it after any install and
 treat a failure there as the signal that something in the environment moved.
 Record the versions above with any result you publish.
 
+### The pinned installer, re-run from an empty environment
+
+`install.sh` changed after the runs above: torch is now pinned and the chip is
+checked before anything installs. Re-run on 2026-12-18 in a fresh
+`conda create -n vhseek_test python=3.12`, on the same Apple Silicon machine:
+
+| Step | Result |
+|---|---|
+| chip check | passed without comment on `arm64` |
+| step 1 | `torch 2.15.0 (the validated version)` |
+| steps 2 to 5 | no failures |
+| step 6 | 7 of 7 imports available |
+| reported versions | numpy 1.26.4, pyarrow 17.0.0, datasets 4.0.0, docstring-inheritance 2.2.2, torch 2.15.0 |
+
+The version set is identical to the table above, which is what the pin is for.
+
 ## 4. What validation does not cover
 
 Both sections above test that the software computes what it should. Neither
