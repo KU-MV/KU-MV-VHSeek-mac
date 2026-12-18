@@ -201,8 +201,12 @@ checked before anything installs. Re-run on 2026-12-18 in a fresh
 | steps 2 to 5 | no failures |
 | step 6 | 7 of 7 imports available |
 | reported versions | numpy 1.26.4, pyarrow 17.0.0, datasets 4.0.0, docstring-inheritance 2.2.2, torch 2.15.0 |
+| `bash setup.sh` after it | 23 checks pass: torch, the two import paths, 19 package files, the macOS patch |
 
 The version set is identical to the table above, which is what the pin is for.
+`setup.sh` pinned the environment again in that fresh install and wrote its
+snapshot as `.setup/env_before.vhseek_test.txt`, one file per environment, so a
+second environment does not overwrite the first one's restore point.
 
 ## 4. What validation does not cover
 
