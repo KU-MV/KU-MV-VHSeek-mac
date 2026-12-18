@@ -14,6 +14,10 @@
 # two version pins those modules need transitively. Both pins were found by
 # installing into an empty environment and watching what broke, not by reading
 # the dependency metadata, which does not declare either. See docs/MACOS_PORT.md.
+#
+# torch is pinned as well, for a different reason: not because anything breaks
+# without it, but so that a later install reproduces the numbers recorded in
+# docs/VALIDATION.md. That pin falls back if the version is unavailable.
 
 set -uo pipefail
 
@@ -45,7 +49,20 @@ if [ "$PYV" != "3.12" ]; then
 fi
 
 step 1 "PyTorch"
-pip install -q torch || fail=$((fail+1))
+# Pinned to the version every check in docs/VALIDATION.md was run against, so an
+# install done months from now reproduces those numbers rather than whatever pip
+# resolves that day. If the pin is unavailable for this machine (an Intel Mac, a
+# future Python), the install falls back to the current release and says so;
+# validate.sh is then the check that matters.
+TORCH_PIN="2.15.0"
+if pip install -q "torch==$TORCH_PIN" 2>/dev/null; then
+  say "  torch $TORCH_PIN (the validated version)"
+else
+  say "  torch==$TORCH_PIN is not available for this machine."
+  say "  Falling back to the current release. Run 'bash validate.sh' afterwards"
+  say "  and treat a failure there as significant rather than cosmetic."
+  pip install -q torch || fail=$((fail+1))
+fi
 
 step 2 "Sequence models and support libraries"
 # fair-esm: ESM2 protein embeddings. logzero: the loggers the authors' modules use.

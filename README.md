@@ -63,6 +63,12 @@ bash system/lib/install.sh
 It ends with `7 of 7 imports available`. Anything else is a failure and the
 script names it; do not continue past it.
 
+The install is version-controlled on purpose. Two packages are held at exact
+versions because the pipeline does not import without them, and torch is held at
+the version every figure in `docs/VALIDATION.md` was measured on. If that torch
+build is unavailable for your Mac the script says so and installs the current
+release instead.
+
 **4. Check the installation.** Under a minute.
 
 ```bash

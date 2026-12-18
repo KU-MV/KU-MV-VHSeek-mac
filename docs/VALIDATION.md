@@ -169,18 +169,22 @@ later may not get the same set. These are the versions the runs above used, as
 | Package | Version | Pinned by `install.sh` |
 |---|---|---|
 | python | 3.12 | by the `conda create` line |
-| torch | 2.15.0 | no |
+| torch | 2.15.0 | yes, with a fallback |
 | numpy | 1.26.4 | yes, `numpy<2` |
 | pyarrow | 17.0.0 | yes |
 | datasets | 4.0.0 | yes |
 | docstring-inheritance | 2.2.2 | yes |
 
-A newer torch is expected to work and is not pinned, because pinning it would
-tie the package to one PyTorch release for no measured benefit. The check that
-matters is empirical: `validate.sh` compares a fresh run against the authors'
-published numbers, so run it after any install and treat a failure there as the
-signal that something in the environment moved. Record the versions above with
-any result you publish.
+torch is pinned so that an install done months from now reproduces the numbers
+above rather than whatever pip resolves that day. The pin is not a hard
+requirement: nothing is known to break on a newer torch, and if `torch==2.15.0`
+is unavailable for a machine (an Intel Mac, a future Python) `install.sh` says
+so and installs the current release instead.
+
+Either way the check that decides is empirical. `validate.sh` compares a fresh
+run against the authors' published numbers, so run it after any install and
+treat a failure there as the signal that something in the environment moved.
+Record the versions above with any result you publish.
 
 ## 4. What validation does not cover
 

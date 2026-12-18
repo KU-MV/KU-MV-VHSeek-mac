@@ -111,9 +111,10 @@ Upstream targets Linux with NVIDIA GPUs and fails in two places on macOS; see
 (`system/vhseek/esm_embedding_generate.py`). Apply
 `docs/01_esm_num_workers.patch` only if you work directly in the upstream repo.
 
-Equivalence with upstream was verified once, on the authors' example data, and
-is recorded in `MACOS_PORT.md` section 5. The example data is not shipped and
-the check is not repeated at install time.
+Equivalence with upstream is recorded in `MACOS_PORT.md` section 5. The
+authors' example data and their published result ship under `reference/`, so
+`bash validate.sh` repeats that comparison on your own machine at any time.
+`setup.sh` does not run it, because it takes about fifteen minutes.
 
 ### 3.4 Foundation model download
 

@@ -210,6 +210,11 @@ at import time, in an environment built from scratch.
 | `pyarrow==17.0.0` | `ImportError` on the AIDO path, numpy ABI mismatch | pyarrow 26 is built against the numpy 2 ABI but does not declare it, while `modelgenerator` requires `numpy<2` |
 | `docstring-inheritance==2.2.2` | `ModuleNotFoundError: No module named 'docstring_inheritance.docstring_inheritors'` | later releases moved that submodule; `modelgenerator/utils/kwargs_doc.py` imports it and does not pin it |
 
+`install.sh` also pins `torch==2.15.0`, which is a different kind of pin.
+Nothing is known to break without it; it is there so that an install done later
+reproduces the figures in `VALIDATION.md`. It falls back to the current release
+when that version is unavailable for the machine, and says so.
+
 Both are applied by `system/lib/install.sh`. The second must come after
 `modelgenerator` and needs `--force-reinstall`, because pip pulls a newer
 version in while resolving it. The authors apply the same pin in the last line
